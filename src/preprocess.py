@@ -4,6 +4,8 @@ import logging
 
 import numpy as np
 import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 log = logging.getLogger(__name__)
 
@@ -58,3 +60,21 @@ def split_xy(df, target=TARGET_COL):
     y = encode_target(df[target])
     X = df.drop(columns=[target])
     return X, y
+
+
+def build_preprocessor():
+    """Column transformer: scale numerics, one-hot encode categoricals.
+
+    Returns an unfitted sklearn ColumnTransformer.
+    """
+    num_pipe = StandardScaler()
+    # handle_unknown='ignore' so a never-seen category at predict time doesn't blow up
+    cat_pipe = OneHotEncoder(handle_unknown="ignore", sparse=False)
+    pre = ColumnTransformer(
+        transformers=[
+            ("num", num_pipe, NUMERIC_COLS),
+            ("cat", cat_pipe, CATEGORICAL_COLS),
+        ],
+        remainder="drop",
+    )
+    return pre
