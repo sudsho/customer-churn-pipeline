@@ -49,3 +49,12 @@ def clean(df):
 def encode_target(y):
     """Yes/No -> 1/0."""
     return (y.astype(str).str.strip().str.lower() == "yes").astype(int)
+
+
+def split_xy(df, target=TARGET_COL):
+    """Return (X, y). Target gets encoded to 0/1."""
+    if target not in df.columns:
+        raise KeyError("target col %r not in dataframe" % target)
+    y = encode_target(df[target])
+    X = df.drop(columns=[target])
+    return X, y
