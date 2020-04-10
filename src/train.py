@@ -10,6 +10,7 @@ import yaml
 from sklearn.model_selection import train_test_split
 
 from src.data import load_csv
+from src.evaluate import compute_metrics
 from src.model import build_model
 from src.preprocess import build_preprocessor, clean, split_xy
 
@@ -41,15 +42,22 @@ def train(cfg):
     model = build_model(cfg["model"]["params"])
     model.fit(Xt_train, y_train)
 
-    train_acc = model.score(Xt_train, y_train)
-    test_acc = model.score(Xt_test, y_test)
-    log.info("train_acc=%.4f test_acc=%.4f", train_acc, test_acc)
+    y_pred = model.predict(Xt_test)
+    y_proba = model.predict_proba(Xt_test)[:, 1]
+    metrics = compute_metrics(y_test, y_pred, y_proba)
+    log.info("test metrics: %s", metrics)
 
     os.makedirs(os.path.dirname(cfg["artifacts"]["model_path"]), exist_ok=True)
     joblib.dump(model, cfg["artifacts"]["model_path"])
     joblib.dump(pre, cfg["artifacts"]["preprocessor_path"])
 
-    return {"train_acc": train_acc, "test_acc": test_acc}
+    metrics_path = cfg["artifacts"].get("metrics_path")
+    if metrics_path:
+        os.makedirs(os.path.dirname(metrics_path), exist_ok=True)
+        with open(metrics_path, "w") as f:
+            json.dump(metrics, f, indent=2)
+
+    return metrics
 
 
 def main():
