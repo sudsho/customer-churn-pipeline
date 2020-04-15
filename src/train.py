@@ -7,7 +7,7 @@ import os
 
 import joblib
 import yaml
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import GridSearchCV, train_test_split
 
 from src.data import load_csv
 from src.evaluate import compute_metrics
@@ -39,8 +39,19 @@ def train(cfg):
     Xt_train = pre.fit_transform(X_train)
     Xt_test = pre.transform(X_test)
 
-    model = build_model(cfg["model"]["params"])
-    model.fit(Xt_train, y_train)
+    if "grid" in cfg:
+        base = build_model(cfg["model"].get("base_params", {}))
+        grid = cfg["grid"]
+        cv = cfg.get("cv", {}).get("folds", 3)
+        scoring = cfg.get("cv", {}).get("scoring", "roc_auc")
+        gs = GridSearchCV(base, grid, cv=cv, scoring=scoring, n_jobs=-1, verbose=1)
+        gs.fit(Xt_train, y_train)
+        log.info("best params: %s", gs.best_params_)
+        log.info("best cv score: %.4f", gs.best_score_)
+        model = gs.best_estimator_
+    else:
+        model = build_model(cfg["model"]["params"])
+        model.fit(Xt_train, y_train)
 
     y_pred = model.predict(Xt_test)
     y_proba = model.predict_proba(Xt_test)[:, 1]
