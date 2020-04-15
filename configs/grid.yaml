@@ -1,0 +1,27 @@
+data:
+  path: data/Telco-Customer-Churn.csv
+  target: Churn
+  test_size: 0.2
+  random_state: 42
+
+model:
+  name: xgboost
+  base_params:
+    objective: binary:logistic
+    n_jobs: -1
+    random_state: 42
+
+grid:
+  n_estimators: [100, 200, 400]
+  max_depth: [3, 5, 7]
+  learning_rate: [0.05, 0.1, 0.2]
+  subsample: [0.8, 1.0]
+
+cv:
+  folds: 3
+  scoring: roc_auc
+
+artifacts:
+  model_path: models/churn_xgb_grid.pkl
+  preprocessor_path: models/preprocessor.pkl
+  metrics_path: artifacts/metrics_grid.json
