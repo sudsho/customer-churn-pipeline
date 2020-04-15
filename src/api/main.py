@@ -29,7 +29,9 @@ def get_predictor():
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    """Liveness/readiness check. Returns 'ok' once the predictor can be loaded."""
+    ready = os.path.exists(MODEL_PATH)
+    return {"status": "ok", "model_ready": ready}
 
 
 @app.post("/predict", response_model=PredictionResponse)
