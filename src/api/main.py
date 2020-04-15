@@ -41,4 +41,19 @@ def predict(record: CustomerRecord):
     except Exception as e:
         raise HTTPException(status_code=503, detail=str(e))
     label, proba = p.predict_one(record.dict())
-    return PredictionResponse(churn=label, probability=proba)
+    return PredictionResponse(
+        churn=label,
+        probability=proba,
+        model_version=os.environ.get("MODEL_VERSION", "0.1.0"),
+    )
+
+
+@app.get("/metrics")
+def metrics():
+    """Cheap status endpoint for prometheus-style scraping (basic)."""
+    import json
+    metrics_path = os.environ.get("METRICS_PATH", "artifacts/metrics.json")
+    if not os.path.exists(metrics_path):
+        return {"available": False}
+    with open(metrics_path, "r") as f:
+        return {"available": True, "metrics": json.load(f)}
