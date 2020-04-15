@@ -1,14 +1,42 @@
 """FastAPI app for serving churn predictions."""
 
 import logging
+import os
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+
+from src.api.schemas import CustomerRecord, PredictionResponse
+from src.predict import ChurnPredictor
 
 log = logging.getLogger(__name__)
 
+MODEL_PATH = os.environ.get("MODEL_PATH", "models/churn_xgb.pkl")
+PRE_PATH = os.environ.get("PREPROCESSOR_PATH", "models/preprocessor.pkl")
+
 app = FastAPI(title="customer-churn-pipeline", version="0.1.0")
+
+_predictor = None
+
+
+def get_predictor():
+    global _predictor
+    if _predictor is None:
+        if not os.path.exists(MODEL_PATH):
+            raise RuntimeError("model artifact missing at %s" % MODEL_PATH)
+        _predictor = ChurnPredictor(MODEL_PATH, PRE_PATH)
+    return _predictor
 
 
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.post("/predict", response_model=PredictionResponse)
+def predict(record: CustomerRecord):
+    try:
+        p = get_predictor()
+    except Exception as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    label, proba = p.predict_one(record.dict())
+    return PredictionResponse(churn=label, probability=proba)
