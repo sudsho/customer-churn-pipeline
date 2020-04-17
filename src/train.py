@@ -11,6 +11,7 @@ from sklearn.model_selection import GridSearchCV, train_test_split
 
 from src.data import load_csv
 from src.evaluate import compute_metrics
+from src.logging_config import setup_logging
 from src.model import build_model
 from src.preprocess import build_preprocessor, clean, split_xy
 
@@ -72,7 +73,7 @@ def train(cfg):
 
 
 def main():
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    setup_logging()
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/default.yaml")
     args = ap.parse_args()
