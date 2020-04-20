@@ -18,8 +18,9 @@ def compute_metrics(y_true, y_pred, y_proba=None):
         "f1": float(f1_score(y_true, y_pred, zero_division=0)),
     }
     if y_proba is not None:
-        try:
+        # roc_auc_score blows up if there's only one class in y_true. handle that.
+        if len(set(y_true)) > 1:
             metrics["roc_auc"] = float(roc_auc_score(y_true, y_proba))
-        except ValueError:
+        else:
             metrics["roc_auc"] = None
     return metrics
