@@ -5,32 +5,18 @@ import os
 
 from fastapi import FastAPI, HTTPException
 
+from src.api.deps import get_predictor
 from src.api.schemas import CustomerRecord, PredictionResponse
-from src.predict import ChurnPredictor
 
 log = logging.getLogger(__name__)
 
-MODEL_PATH = os.environ.get("MODEL_PATH", "models/churn_xgb.pkl")
-PRE_PATH = os.environ.get("PREPROCESSOR_PATH", "models/preprocessor.pkl")
-
 app = FastAPI(title="customer-churn-pipeline", version="0.1.0")
-
-_predictor = None
-
-
-def get_predictor():
-    global _predictor
-    if _predictor is None:
-        if not os.path.exists(MODEL_PATH):
-            raise RuntimeError("model artifact missing at %s" % MODEL_PATH)
-        _predictor = ChurnPredictor(MODEL_PATH, PRE_PATH)
-    return _predictor
 
 
 @app.get("/health")
 def health():
     """Liveness/readiness check. Returns 'ok' once the predictor can be loaded."""
-    ready = os.path.exists(MODEL_PATH)
+    ready = os.path.exists(os.environ.get("MODEL_PATH", "models/churn_xgb.pkl"))
     return {"status": "ok", "model_ready": ready}
 
 
