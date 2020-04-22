@@ -50,10 +50,15 @@ def predict(record: CustomerRecord):
 
 @app.get("/metrics")
 def metrics():
-    """Cheap status endpoint for prometheus-style scraping (basic)."""
+    """Return latest training metrics dumped by train.py."""
     import json
     metrics_path = os.environ.get("METRICS_PATH", "artifacts/metrics.json")
     if not os.path.exists(metrics_path):
         return {"available": False}
-    with open(metrics_path, "r") as f:
-        return {"available": True, "metrics": json.load(f)}
+    try:
+        with open(metrics_path, "r") as f:
+            data = json.load(f)
+    except (ValueError, OSError) as e:
+        log.warning("metrics file unreadable: %s", e)
+        return {"available": False, "error": "unreadable"}
+    return {"available": True, "metrics": data}
