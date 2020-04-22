@@ -15,10 +15,13 @@ class ChurnPredictor(object):
         self.model = joblib.load(model_path)
         self.pre = joblib.load(preprocessor_path)
 
-    def predict_df(self, df):
-        Xt = self.pre.transform(df)
+    def predict_df(self, df, threshold=0.5):
+        # drop columns the preprocessor doesn't know - prevents KeyError if caller
+        # passes the original csv with customerID and Churn still attached
+        keep = [c for c in df.columns if c not in ("customerID", "Churn")]
+        Xt = self.pre.transform(df[keep])
         proba = self.model.predict_proba(Xt)[:, 1]
-        labels = (proba >= 0.5).astype(int)
+        labels = (proba >= threshold).astype(int)
         return labels, proba
 
     def predict_one(self, record):
