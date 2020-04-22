@@ -32,9 +32,9 @@ def trained_artifacts(small_df):
     return mp, pp
 
 
-def test_health_no_model(monkeypatch):
+def test_health_no_model(tmp_path, monkeypatch):
     api_deps.reset_predictor()
-    monkeypatch.setenv("MODEL_PATH", "/no/such/path.pkl")
+    monkeypatch.setenv("MODEL_PATH", str(tmp_path / "missing.pkl"))
     client = TestClient(app)
     r = client.get("/health")
     assert r.status_code == 200
