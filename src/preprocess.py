@@ -37,11 +37,22 @@ TARGET_COL = "Churn"
 
 
 def clean(df):
-    """Basic cleaning. TotalCharges has stray spaces in IBM's CSV; coerce to float."""
+    """Basic cleaning. TotalCharges has stray spaces in IBM's CSV; coerce to float.
+
+    Also normalises whitespace in object cols and casts SeniorCitizen to int (some
+    splits leave it as string).
+    """
     df = df.copy()
     if "TotalCharges" in df.columns:
+        # the source csv ships some "" values that pandas reads as object dtype
+        df["TotalCharges"] = (
+            df["TotalCharges"].astype(str).str.strip().replace({"": None})
+        )
         df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="coerce")
-        df["TotalCharges"] = df["TotalCharges"].fillna(df["TotalCharges"].median())
+        median = df["TotalCharges"].median()
+        df["TotalCharges"] = df["TotalCharges"].fillna(median)
+    if "SeniorCitizen" in df.columns:
+        df["SeniorCitizen"] = pd.to_numeric(df["SeniorCitizen"], errors="coerce").fillna(0).astype(int)
     for col in DROP_COLS:
         if col in df.columns:
             df = df.drop(columns=[col])
