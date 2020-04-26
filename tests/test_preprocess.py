@@ -29,3 +29,26 @@ def test_preprocessor_fits(small_df):
     Xt = pre.fit_transform(X)
     assert Xt.shape[0] == X.shape[0]
     assert Xt.shape[1] > X.shape[1]  # one-hot expands cols
+
+
+def test_preprocessor_handles_unseen_category(small_df):
+    """Categories that appear at predict time but not training must not crash."""
+    df2 = clean(small_df)
+    X, _ = split_xy(df2)
+    pre = build_preprocessor()
+    pre.fit(X)
+    novel = X.iloc[[0]].copy()
+    novel.loc[:, "PaymentMethod"] = "Bitcoin"  # never seen
+    out = pre.transform(novel)
+    assert out.shape[0] == 1
+
+
+def test_clean_handles_blank_total_charges():
+    df = pd.DataFrame({
+        "customerID": ["a", "b", "c"],
+        "TotalCharges": [" ", "100.5", ""],
+        "SeniorCitizen": ["1", "0", "1"],
+    })
+    out = clean(df)
+    assert out["TotalCharges"].isna().sum() == 0
+    assert out["SeniorCitizen"].dtype == int
