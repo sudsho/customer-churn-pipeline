@@ -51,10 +51,12 @@ def test_predict_returns_label(trained_artifacts, monkeypatch, sample_record):
 
     client = TestClient(app)
     r = client.post("/predict", json=sample_record)
-    assert r.status_code == 200
+    assert r.status_code == 200, r.text
     body = r.json()
     assert body["churn"] in (0, 1)
     assert 0.0 <= body["probability"] <= 1.0
+    # cleanup so other tests get a fresh state
+    api_deps.reset_predictor()
 
 
 def test_predict_validates_payload(monkeypatch):
