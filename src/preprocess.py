@@ -60,8 +60,17 @@ def clean(df):
 
 
 def encode_target(y):
-    """Yes/No -> 1/0."""
+    """Yes/No -> 1/0. Handles whitespace and case."""
     return (y.astype(str).str.strip().str.lower() == "yes").astype(int)
+
+
+def encode_features_for_inference(df):
+    """Drop id + target if present so inference frames work uniformly."""
+    df = df.copy()
+    for col in ("customerID", TARGET_COL):
+        if col in df.columns:
+            df = df.drop(columns=[col])
+    return df
 
 
 def split_xy(df, target=TARGET_COL):
