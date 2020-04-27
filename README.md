@@ -11,6 +11,26 @@ customers with demographics, plan info, and churn flag.
 
 ## Pipeline
 
+```
+       +---------------+      +-----------------+      +-----------------+
+csv -> | data + clean  | ---> | preprocessor    | ---> | XGBClassifier   |
+       | (src/data,    |      | (scaler + ohe)  |      | (GridSearchCV)  |
+       |  preprocess)  |      +-----------------+      +-----------------+
+       +---------------+                                       |
+                                                               v
+                                                       models/*.pkl
+                                                               |
+                                                               v
+                                                  +---------------------+
+                                                  | FastAPI app         |
+                                                  |  POST /predict      |
+                                                  |  GET  /health       |
+                                                  |  GET  /metrics      |
+                                                  +---------------------+
+                                                               |
+                                              uvicorn / docker / docker-compose
+```
+
 1. ingest CSV
 2. clean (TotalCharges has empty strings, fill with median)
 3. encode (StandardScaler for numerics, OneHotEncoder for categoricals)
