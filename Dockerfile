@@ -18,7 +18,8 @@ ENV PATH=/home/appuser/.local/bin:$PATH
 COPY src ./src
 COPY configs ./configs
 COPY data ./data
-COPY models ./models
+# models dir may be empty at build time - mount via volume in compose
+RUN mkdir -p ./models ./artifacts && chown -R appuser:appuser /app
 
 USER appuser
 EXPOSE 8000
