@@ -1,0 +1,23 @@
+version: "3.7"
+
+services:
+  api:
+    build: .
+    image: customer-churn-pipeline:latest
+    container_name: churn-api
+    ports:
+      - "8000:8000"
+    environment:
+      - MODEL_PATH=/app/models/churn_xgb.pkl
+      - PREPROCESSOR_PATH=/app/models/preprocessor.pkl
+      - METRICS_PATH=/app/artifacts/metrics.json
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./models:/app/models:ro
+      - ./artifacts:/app/artifacts:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
