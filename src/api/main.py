@@ -25,8 +25,13 @@ def predict(record: CustomerRecord):
     try:
         p = get_predictor()
     except Exception as e:
+        log.exception("predictor init failed")
         raise HTTPException(status_code=503, detail=str(e))
-    label, proba = p.predict_one(record.dict())
+    try:
+        label, proba = p.predict_one(record.dict())
+    except Exception as e:
+        log.exception("scoring failed")
+        raise HTTPException(status_code=500, detail="scoring error")
     return PredictionResponse(
         churn=label,
         probability=proba,
