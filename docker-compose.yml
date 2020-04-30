@@ -12,6 +12,7 @@ services:
       - PREPROCESSOR_PATH=/app/models/preprocessor.pkl
       - METRICS_PATH=/app/artifacts/metrics.json
       - LOG_LEVEL=INFO
+      - MODEL_VERSION=${MODEL_VERSION:-0.1.0}
     volumes:
       - ./models:/app/models:ro
       - ./artifacts:/app/artifacts:ro
@@ -21,3 +22,12 @@ services:
       timeout: 5s
       retries: 3
     restart: unless-stopped
+
+  trainer:
+    image: customer-churn-pipeline:latest
+    profiles: ["train"]
+    command: ["python", "-m", "src.train", "--config", "configs/default.yaml"]
+    volumes:
+      - ./models:/app/models
+      - ./artifacts:/app/artifacts
+      - ./data:/app/data:ro
