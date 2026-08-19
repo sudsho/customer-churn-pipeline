@@ -1,7 +1,10 @@
-.PHONY: install train serve test docker-build clean
+.PHONY: install smoke train serve test docker-build clean
 
 install:
 	pip install -r requirements.txt
+
+smoke:
+	python scripts/smoke.py
 
 train:
 	python -m src.train --config configs/default.yaml

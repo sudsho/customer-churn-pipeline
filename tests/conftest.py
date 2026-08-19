@@ -31,11 +31,16 @@ def sample_record():
 
 @pytest.fixture
 def small_df(sample_record):
+    contracts = ["Month-to-month", "One year", "Two year"]
+    payments = ["Electronic check", "Mailed check", "Bank transfer (automatic)"]
     rows = []
     for i in range(20):
         r = dict(sample_record)
         r["customerID"] = "id-%d" % i
         r["tenure"] = i + 1
+        # vary a couple of categoricals so one-hot actually expands columns
+        r["Contract"] = contracts[i % len(contracts)]
+        r["PaymentMethod"] = payments[i % len(payments)]
         r["Churn"] = "Yes" if i % 3 == 0 else "No"
         rows.append(r)
     return pd.DataFrame(rows)

@@ -89,7 +89,7 @@ def build_preprocessor():
     """
     num_pipe = StandardScaler()
     # handle_unknown='ignore' so a never-seen category at predict time doesn't blow up
-    cat_pipe = OneHotEncoder(handle_unknown="ignore", sparse=False)
+    cat_pipe = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
     pre = ColumnTransformer(
         transformers=[
             ("num", num_pipe, NUMERIC_COLS),
